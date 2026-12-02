@@ -40,6 +40,7 @@ def services(auth):
         "calendar",
         "drive",
         "sheets",
+        "slides",
         "tasks",
         "contacts",
         "searchconsole",
@@ -85,7 +86,7 @@ class TestTools:
         async with Client(server) as client:
             tools = {t.name: t for t in (await client.list_tools()).tools}
 
-        assert len(tools) == 52
+        assert len(tools) == 58
         for name in ("gmail_read_thread", "gmail_list_labels", "gmail_list_drafts"):
             assert tools[name].annotations.read_only_hint is True
         for name in ("gmail_trash", "gmail_delete_draft"):
@@ -635,3 +636,138 @@ class TestMarketingTools:
             "count": 1,
             "results": [{"path": "p", "account_id": "1", "name": "", "tag_manager_url": None}],
         }
+
+
+class TestSlides:
+    @pytest.fixture
+    def deck(self):
+        from gsuite_slides import PageElement, Presentation, Slide
+
+        return Presentation(
+            id="deck1",
+            title="Quarterly report",
+            slides=[
+                Slide(
+                    id="s1",
+                    index=0,
+                    elements=[
+                        PageElement(id="t", kind="shape", text="Highlights", placeholder="TITLE")
+                    ],
+                    notes="Say hi",
+                )
+            ],
+        )
+
+    @pytest.fixture
+    def batches(self, services):
+        from gsuite_slides import Batch, BatchResult
+
+        made = []
+
+        def batch(presentation_id, *args):
+            b = Batch(
+                lambda reqs, rev: BatchResult(
+                    presentation_id,
+                    replies=[
+                        {"replaceAllText": {"occurrencesChanged": 3}}
+                        if "replaceAllText" in r
+                        else {}
+                        for r in reqs
+                    ],
+                ),
+                presentation_id,
+            )
+            made.append(b)
+            return b
+
+        services.slides.batch.side_effect = batch
+        return made
+
+    async def test_get(self, services, server, deck):
+        services.slides.get.return_value = deck
+        status, body = await call(server, "slides_get", presentation_id="deck1")
+        assert status == "ok"
+        assert body["url"] == deck.url
+        assert body["slides"] == [
+            {"id": "s1", "index": 0, "title": "Highlights", "text": "Highlights", "notes": "Say hi"}
+        ]
+        services.slides.get.return_value = None
+        assert (await call(server, "slides_get", presentation_id="nope"))[0] == "error"
+
+    async def test_create_with_slides_replaces_the_empty_one(self, services, server, deck, batches):
+        services.slides.create.return_value = deck
+        services.slides.get.return_value = deck
+
+        status, _ = await call(
+            server,
+            "slides_create",
+            title="Quarterly report",
+            slides=[
+                {"title": "Q3", "layout": "TITLE"},
+                {"title": "Highlights", "body": "One\nTwo", "notes": "Pause"},
+            ],
+        )
+
+        assert status == "ok"
+        added, cleanup = batches
+        kinds = [next(iter(r)) for r in added.requests]
+        assert kinds == ["createSlide", "insertText", "createSlide", "insertText", "insertText"]
+        layouts = [
+            r["createSlide"]["slideLayoutReference"]["predefinedLayout"]
+            for r in added.requests
+            if "createSlide" in r
+        ]
+        assert layouts == ["TITLE", "TITLE_AND_BODY"]
+        assert cleanup.requests == [{"deleteObject": {"objectId": "s1"}}]
+        (notes,) = services.slides.set_notes.call_args.args[1].values()
+        assert notes == "Pause"
+
+    async def test_add_at_index(self, services, server, deck, batches):
+        services.slides.get.return_value = deck
+        await call(
+            server,
+            "slides_add",
+            presentation_id="deck1",
+            slides=[{"title": "A"}, {"title": "B"}],
+            index=1,
+        )
+        indexes = [
+            r["createSlide"]["insertionIndex"] for r in batches[0].requests if "createSlide" in r
+        ]
+        assert indexes == [1, 2]
+        services.slides.set_notes.assert_not_called()
+        assert (await call(server, "slides_add", presentation_id="deck1", slides=[]))[0] == "error"
+
+    async def test_from_template_and_replace(self, services, server, deck, batches):
+        services.slides.copy_from_template.return_value = deck
+        status, body = await call(
+            server,
+            "slides_from_template",
+            template_id="tpl",
+            title="Copy",
+            replacements={"{{client}}": "Example Corp"},
+        )
+        assert status == "ok"
+        assert body["id"] == "deck1"
+        services.slides.copy_from_template.assert_called_once_with(
+            "tpl", "Copy", replacements={"{{client}}": "Example Corp"}, images=None, folder_id=None
+        )
+
+        status, body = await call(
+            server, "slides_replace_text", presentation_id="deck1", replacements={"2025": "2026"}
+        )
+        assert body == {"occurrences_changed": 3}
+
+    async def test_thumbnail(self, services, server):
+        from gsuite_slides import Thumbnail
+
+        services.slides.thumbnail.return_value = Thumbnail("https://t", 800, 450)
+        _, body = await call(server, "slides_thumbnail", presentation_id="deck1", slide_id="s1")
+        assert body == {"url": "https://t", "width": 800, "height": 450}
+
+    async def test_annotations(self, server):
+        async with Client(server) as client:
+            tools = {t.name: t for t in (await client.list_tools()).tools}
+        assert tools["slides_get"].annotations.read_only_hint is True
+        assert tools["slides_replace_text"].annotations.destructive_hint is True
+        assert tools["slides_create"].annotations.destructive_hint is False

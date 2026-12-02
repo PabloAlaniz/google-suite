@@ -20,6 +20,7 @@ from gsuite_api.routes import (
     health,
     searchconsole,
     sheets,
+    slides,
     tagmanager,
     tasks,
 )
@@ -59,7 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="Google Suite API",
         description=(
             "Unified REST API for Google Workspace - "
-            "Gmail, Calendar, Drive, Sheets, Tasks, Contacts"
+            "Gmail, Calendar, Drive, Sheets, Slides, Tasks, Contacts"
         ),
         version=__version__,
         docs_url="/docs",
@@ -96,6 +97,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.include_router(drive.router, prefix="/drive", tags=["Drive"], dependencies=protected)
     app.include_router(sheets.router, prefix="/sheets", tags=["Sheets"], dependencies=protected)
+    app.include_router(slides.router, prefix="/slides", tags=["Slides"], dependencies=protected)
     app.include_router(tasks.router, prefix="/tasks", tags=["Tasks"], dependencies=protected)
     app.include_router(
         contacts.router, prefix="/contacts", tags=["Contacts"], dependencies=protected

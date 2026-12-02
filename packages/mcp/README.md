@@ -53,6 +53,7 @@ and uses your own Google login.
 | Calendar | `calendar_list_events`, `calendar_create_event`, `calendar_delete_event`, `calendar_free_busy` |
 | Drive | `drive_search`, `drive_read_file`, `drive_upload`, `drive_share` |
 | Sheets | `sheets_read`, `sheets_append`, `sheets_update`, `sheets_upsert` |
+| Slides | `slides_get`, `slides_create` (with slides: title, body, layout, notes), `slides_add`, `slides_from_template`, `slides_replace_text`, `slides_thumbnail` |
 | Tasks | `tasks_list`, `tasks_add`, `tasks_complete` |
 | Contacts | `contacts_search`, `contacts_get`, `contacts_list_groups`, `contacts_group_members`, `contacts_create_group`, `contacts_modify_group`, `contacts_delete_group` |
 | Search Console (read-only) | `searchconsole_list_sites`, `searchconsole_query`, `searchconsole_inspect_url`, `searchconsole_list_sitemaps` |

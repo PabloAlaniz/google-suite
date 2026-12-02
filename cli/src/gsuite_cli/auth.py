@@ -25,6 +25,7 @@ SCOPE_SETS = {
     "calendar": Scopes.calendar,
     "drive": Scopes.drive,
     "sheets": Scopes.sheets,
+    "slides": Scopes.slides,
     "tasks": Scopes.tasks,
     "contacts": Scopes.contacts,
     "searchconsole": Scopes.searchconsole,
@@ -54,7 +55,7 @@ def login(
         "--scopes",
         "-s",
         help=(
-            "Comma-separated: default, gmail, calendar, drive, sheets, tasks, contacts, "
+            "Comma-separated: default, gmail, calendar, drive, sheets, slides, tasks, contacts, "
             "searchconsole, analytics, tagmanager, marketing (the three read-only), all "
             "(e.g. default,tasks or default,marketing). A new login replaces the stored "
             "scopes, so list every set you still need, or use --add."

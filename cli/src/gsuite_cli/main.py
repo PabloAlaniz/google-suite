@@ -16,6 +16,7 @@ from gsuite_cli import (
     gmail,
     searchconsole,
     sheets,
+    slides,
     tagmanager,
     tasks,
 )
@@ -25,7 +26,10 @@ from gsuite_core.config import ACCOUNT_PATTERN
 console = Console()
 app = typer.Typer(
     name="gsuite",
-    help="Google Suite CLI - Unified access to Gmail, Calendar, Drive, Sheets, Tasks, Contacts",
+    help=(
+        "Google Suite CLI - Unified access to Gmail, Calendar, Drive, Sheets, Slides, "
+        "Tasks, Contacts"
+    ),
     no_args_is_help=True,
 )
 
@@ -62,6 +66,7 @@ app.add_typer(gmail.app, name="gmail", help="Gmail operations")
 app.add_typer(calendar.app, name="calendar", help="Calendar operations")
 app.add_typer(drive.app, name="drive", help="Drive operations")
 app.add_typer(sheets.app, name="sheets", help="Sheets operations")
+app.add_typer(slides.app, name="slides", help="Slides operations")
 app.add_typer(tasks.app, name="tasks", help="Tasks operations")
 app.add_typer(contacts.app, name="contacts", help="Contacts operations")
 app.add_typer(searchconsole.app, name="searchconsole", help="Search Console (read-only)")

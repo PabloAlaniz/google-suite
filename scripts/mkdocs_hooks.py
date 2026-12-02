@@ -25,6 +25,7 @@ PACKAGES = [
     "calendar",
     "drive",
     "sheets",
+    "slides",
     "tasks",
     "contacts",
     "searchconsole",

@@ -58,6 +58,7 @@ plugins:
             - packages/calendar/src
             - packages/drive/src
             - packages/sheets/src
+            - packages/slides/src
             - packages/tasks/src
             - packages/contacts/src
             - packages/searchconsole/src
@@ -85,6 +86,7 @@ nav:
       - Calendar: services/calendar.md
       - Drive: services/drive.md
       - Sheets: services/sheets.md
+      - Slides: services/slides.md
       - Tasks: services/tasks.md
       - Contacts: services/contacts.md
       - Search Console: services/searchconsole.md
@@ -102,6 +104,7 @@ nav:
       - Calendar: reference/calendar.md
       - Drive: reference/drive.md
       - Sheets: reference/sheets.md
+      - Slides: reference/slides.md
       - Tasks: reference/tasks.md
       - Contacts: reference/contacts.md
       - Search Console: reference/searchconsole.md

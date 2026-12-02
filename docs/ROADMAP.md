@@ -63,6 +63,14 @@ imagen Docker más chica. 0.6.0 sumó las APIs de marketing en solo lectura
   - [x] `SearchConsole.query_all` (pagina más allá de las 25000 filas; CLI `--all`)
   - [x] Modelos tipados (dataclasses con `raw`, en lugar de `dict`)
 
+- [x] **Google Slides** (`gsuite_slides`, REST `/slides`, CLI `gsuite slides`, tools MCP)
+  - [x] Crear y leer presentaciones (slides, texto, notas del orador, layouts)
+  - [x] Batch atómico: slides, texto con estilo, formas, imágenes, tablas, gráficos de Sheets, fondos
+  - [x] Templates: copiar y reemplazar texto e imágenes (`copy_from_template`)
+  - [x] Notas del orador, thumbnails y export (PDF, PPTX, ODP)
+  - [ ] `AsyncSlides`
+  - [ ] Imágenes desde archivos locales (hoy solo URLs públicas)
+
 - [ ] **Google Meet**
   - [ ] Crear y listar reuniones
   - [ ] Links de grabaciones

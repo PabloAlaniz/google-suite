@@ -25,6 +25,7 @@ TARGETS = {
     "calendar": "packages/calendar/src",
     "drive": "packages/drive/src",
     "sheets": "packages/sheets/src",
+    "slides": "packages/slides/src",
     "tasks": "packages/tasks/src",
     "contacts": "packages/contacts/src",
     "searchconsole": "packages/searchconsole/src",

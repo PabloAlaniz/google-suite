@@ -18,6 +18,7 @@ from gsuite_drive import Drive
 from gsuite_gmail import Gmail
 from gsuite_searchconsole import SearchConsole
 from gsuite_sheets import Sheets
+from gsuite_slides import Box, Slides, TextStyle
 from gsuite_tagmanager import TagManager
 from gsuite_tasks import Tasks
 
@@ -90,6 +91,46 @@ async def test_async_sheets_roundtrip(auth, name):
             assert [r["name"] for r in await ws.get_all_records()] == ["ana", "bob"]
         finally:
             await sheets.delete(spreadsheet.id)
+
+
+def test_slides_build_fill_export(auth, name):
+    slides = Slides(auth)
+    drive = Drive(auth)
+    deck = slides.create(name)
+    copy_id = None
+    try:
+        with slides.batch(deck.id, required_revision_id=deck.revision_id) as b:
+            b.add_slide("TITLE", title="{{title}}", body="Q3")
+            body = b.add_slide("TITLE_AND_BODY", title="Highlights", body="One\nTwo")
+            b.add_text(body, "Draft", Box(560, 20, 140, 30), style=TextStyle(bold=True))
+            b.add_table(body, [["Region", "Sales"], ["North", "120"]], Box(40, 250, 300, 80))
+            b.add_shape(body, Box(600, 300, 60, 60), "ELLIPSE", fill="#1a73e8", text="1")
+            b.set_background(body, color="#f8f9fa")
+        assert b.result is not None
+        assert b.result.revision_id
+
+        fetched = slides.get(deck.id)
+        assert fetched is not None
+        # The empty slide a new presentation starts with, plus the two added
+        assert len(fetched.slides) == 3
+        cover, second = fetched.slides[1], fetched.slides[2]
+        assert cover.placeholder("CENTERED_TITLE").text == "{{title}}"
+        assert second.placeholder("BODY").text == "One\nTwo"
+        assert "Region\tSales" in second.text
+
+        slides.set_speaker_notes(deck.id, second.id, "Open with the numbers")
+        assert slides.get(deck.id).slide(second.id).notes == "Open with the numbers"
+
+        copy = slides.copy_from_template(deck.id, f"{name}-copy", {"{{title}}": "Quarterly"})
+        copy_id = copy.id
+        assert copy.slides[1].placeholder("CENTERED_TITLE").text == "Quarterly"
+
+        assert slides.export(deck.id, "pdf").startswith(b"%PDF")
+        assert slides.thumbnail(deck.id, second.id, size="SMALL").url.startswith("https://")
+    finally:
+        assert drive.delete(deck.id)
+        if copy_id:
+            assert drive.delete(copy_id)
 
 
 def test_tasks_roundtrip(auth, need_scopes, name):
@@ -182,3 +223,4 @@ def test_not_found_contracts(auth, missing):
     """Missing resources give None/False, not exceptions."""
     assert Calendar(auth).get_event(missing) is None
     assert Drive(auth).get(missing) is None
+    assert Slides(auth).get(missing) is None

@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from gsuite_gmail import Gmail
     from gsuite_searchconsole import SearchConsole
     from gsuite_sheets import Sheets
+    from gsuite_slides import Slides
     from gsuite_tagmanager import TagManager
     from gsuite_tasks import Tasks
 
@@ -75,6 +76,13 @@ class Services:
         from gsuite_sheets import Sheets
 
         return Sheets(self.auth())
+
+    @cached_property
+    def slides(self) -> Slides:
+        """The Slides client, built on first use."""
+        from gsuite_slides import Slides  # noqa: PLC0415 - built on first use, like the others
+
+        return Slides(self.auth())
 
     @cached_property
     def tasks(self) -> Tasks:

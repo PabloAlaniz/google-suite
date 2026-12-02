@@ -21,6 +21,7 @@ from gsuite_drive import Drive, File
 from gsuite_gmail import Draft, Gmail, Label, Message, Thread
 from gsuite_searchconsole import SearchConsole
 from gsuite_sheets import Sheets, Spreadsheet, Worksheet
+from gsuite_slides import Batch, Presentation, Slide, Slides
 from gsuite_tagmanager import TagManager
 from gsuite_tasks import Task, TaskList, Tasks
 
@@ -59,6 +60,11 @@ CHECK = agent_skill_check.SkillCheck(
         "sheets": Sheets,
         "spreadsheet": Spreadsheet,
         "ws": Worksheet,
+        "slides": Slides,
+        "deck": Presentation,
+        "report": Presentation,
+        "slide": Slide,
+        "b": Batch,
         "tasks": Tasks,
         "task": Task,
         "tasklist": TaskList,

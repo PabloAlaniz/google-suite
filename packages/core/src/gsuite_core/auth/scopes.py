@@ -29,6 +29,10 @@ class Scopes:
     SHEETS_FULL = "https://www.googleapis.com/auth/spreadsheets"
     SHEETS_READONLY = "https://www.googleapis.com/auth/spreadsheets.readonly"
 
+    # Slides
+    SLIDES_FULL = "https://www.googleapis.com/auth/presentations"
+    SLIDES_READONLY = "https://www.googleapis.com/auth/presentations.readonly"
+
     # Tasks
     TASKS_FULL = "https://www.googleapis.com/auth/tasks"
     TASKS_READONLY = "https://www.googleapis.com/auth/tasks.readonly"
@@ -76,6 +80,18 @@ class Scopes:
         """Standard Sheets scopes."""
         return [
             cls.SHEETS_FULL,
+        ]
+
+    @classmethod
+    def slides(cls) -> list[str]:
+        """Slides scopes, for logins without Drive.
+
+        The Drive scope in ``default()`` already covers the Slides API, so a
+        default login needs nothing else. Copying, exporting and sharing
+        presentations go through Drive and need its scope anyway.
+        """
+        return [
+            cls.SLIDES_FULL,
         ]
 
     @classmethod

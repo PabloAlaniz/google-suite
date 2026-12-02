@@ -43,3 +43,9 @@ class TestScopes:
             assert scope in Scopes.all()
             assert scope not in Scopes.default()
         assert len(Scopes.all()) == len(set(Scopes.all()))
+
+    def test_slides_covered_by_the_drive_scope(self):
+        """Slides needs no extra consent: the Drive scope in default() covers its API."""
+        assert Scopes.slides() == [Scopes.SLIDES_FULL]
+        assert Scopes.DRIVE_FULL in Scopes.default()
+        assert Scopes.SLIDES_FULL not in Scopes.default()

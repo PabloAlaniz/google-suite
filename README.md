@@ -14,6 +14,7 @@ Unified Python SDK for Google Workspace APIs with Clean Architecture.
 - 📅 **Calendar** - Events, calendars, scheduling
 - 📁 **Drive** - Files, folders, sharing, upload/download
 - 📊 **Sheets** - Read/write, upsert, typed rows, validation, conditional formats, charts, pivots, export (engine from [GSpreadManager](docs/MIGRATING_FROM_GSPREADMANAGER.md))
+- 🖼️ **Slides** - Create decks, add slides, text, tables, images and Sheets charts in one atomic batch, fill templates, export
 - ✅ **Tasks** - Task lists, tasks, subtasks, due dates, complete/reopen
 - 👥 **Contacts** - List, search, create, update and delete contacts (People API)
 - 🔎 **Search Console** (read-only) - Sites, search analytics, URL inspection, sitemaps
@@ -188,6 +189,26 @@ for spreadsheet in sheets.list_spreadsheets():
     print(f"{spreadsheet['name']} - {spreadsheet['id']}")
 ```
 
+### Slides
+
+```python
+from gsuite_slides import Box, Slides, TextStyle
+
+slides = Slides(auth)
+deck = slides.create("Quarterly report")
+
+with slides.batch(deck.id) as b:            # one atomic request when the block ends
+    b.add_slide("TITLE", title="Quarterly report", body="Q3")
+    s = b.add_slide("TITLE_AND_BODY", title="Highlights")
+    b.add_text(s, "Revenue up\nCosts down", Box(40, 110, 400, 200),
+               style=TextStyle(font_size=20), bullets=True)
+
+report = slides.copy_from_template(          # fill {{markers}} in a copy
+    "TEMPLATE_ID", "Report - Example Corp", replacements={"{{client}}": "Example Corp"}
+)
+pdf = slides.export(deck.id, "pdf")
+```
+
 ### Tasks and Contacts
 
 Tasks and Contacts are opt-in: their scopes are not in the default login
@@ -285,6 +306,7 @@ curl http://localhost:8080/calendar/events/upcoming
 curl http://localhost:8080/drive/files
 curl http://localhost:8080/sheets/list
 curl http://localhost:8080/sheets/{spreadsheet_id}/values/Sheet1!A1:D10
+curl http://localhost:8080/slides/{presentation_id}
 curl http://localhost:8080/tasks/lists/@default/tasks
 curl "http://localhost:8080/contacts/search?q=ana"
 # Read-only, need the "marketing" scopes
@@ -326,6 +348,12 @@ gsuite sheets write SHEET_ID "Sheet1!A1" "Name,Email"
 gsuite sheets append SHEET_ID "Sheet1" "John,john@example.com"
 gsuite sheets create "New Sheet"  # Create spreadsheet
 
+# Slides
+gsuite slides create "Quarterly report"
+gsuite slides add-slide PRESENTATION_ID --title "Highlights" --body "Revenue up"
+gsuite slides from-template TEMPLATE_ID "Report" -r "{{client}}=Example Corp"
+gsuite slides export PRESENTATION_ID --format pptx
+
 # Tasks (login with --scopes default,tasks)
 gsuite tasks lists             # Task lists
 gsuite tasks ls --due-before 2026-02-28
@@ -359,6 +387,7 @@ google-suite/
 │   ├── calendar/       # Calendar client
 │   ├── drive/          # Drive client (upload, download, share)
 │   ├── sheets/         # Sheets client + engine (from GSpreadManager)
+│   ├── slides/         # Slides client (batch builder, templates)
 │   ├── tasks/          # Tasks client
 │   ├── contacts/       # Contacts client (People API)
 │   └── mcp/            # MCP server (published as gsuite-mcp)
@@ -398,7 +427,7 @@ In a Claude Code session: `/plugin install gsuite-sdk --marketplace PabloAlaniz/
 ### MCP server
 
 [`gsuite-mcp`](packages/mcp/README.md) exposes Gmail, Calendar, Drive, Sheets,
-Tasks and Contacts as MCP tools for any MCP client:
+Slides, Tasks and Contacts as MCP tools for any MCP client:
 
 ```bash
 claude mcp add gsuite -e GSUITE_TOKEN_DB_PATH="$PWD/tokens.db" -- uvx gsuite-mcp

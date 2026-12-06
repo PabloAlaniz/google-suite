@@ -51,6 +51,7 @@ jobs:
             calendar: packages/calendar/**
             drive: packages/drive/**
             sheets: packages/sheets/**
+            slides: packages/slides/**
             tasks: packages/tasks/**
             contacts: packages/contacts/**
             searchconsole: packages/searchconsole/**
@@ -288,7 +289,7 @@ jobs:
         working-directory: /tmp
         run: |
           /tmp/smoke/bin/python -c "
-          import gsuite_core, gsuite_gmail, gsuite_calendar, gsuite_drive, gsuite_sheets, gsuite_tasks, gsuite_contacts, gsuite_searchconsole, gsuite_analytics, gsuite_tagmanager, gsuite_mcp
+          import gsuite_core, gsuite_gmail, gsuite_calendar, gsuite_drive, gsuite_sheets, gsuite_slides, gsuite_tasks, gsuite_contacts, gsuite_searchconsole, gsuite_analytics, gsuite_tagmanager, gsuite_mcp
           import gsuite_api.main, gsuite_cli.main
           "
           /tmp/smoke/bin/gsuite --help

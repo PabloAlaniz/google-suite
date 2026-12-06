@@ -16,6 +16,7 @@ from gsuite_mcp.tools import (
     gmail,
     searchconsole,
     sheets,
+    slides,
     tagmanager,
     tasks,
 )
@@ -27,6 +28,7 @@ REGISTRARS: tuple[Callable[[ToolDecorator, Services], None], ...] = (
     calendar.register,
     drive.register,
     sheets.register,
+    slides.register,
     tasks.register,
     contacts.register,
     searchconsole.register,

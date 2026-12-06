@@ -30,6 +30,7 @@ def services():
         "calendar": create_autospec(AsyncCalendar, instance=True, name="calendar"),
         "drive": create_autospec(AsyncDrive, instance=True, name="drive"),
         "sheets": MagicMock(name="sheets"),
+        "slides": MagicMock(name="slides"),
         "tasks": MagicMock(name="tasks"),
         "contacts": MagicMock(name="contacts"),
         "searchconsole": MagicMock(name="searchconsole"),
@@ -58,6 +59,7 @@ def make_client(services, google_auth):
         app.dependency_overrides[dependencies.get_calendar] = lambda: services["calendar"]
         app.dependency_overrides[dependencies.get_drive] = lambda: services["drive"]
         app.dependency_overrides[dependencies.get_sheets] = lambda: services["sheets"]
+        app.dependency_overrides[dependencies.get_slides] = lambda: services["slides"]
         app.dependency_overrides[dependencies.get_tasks] = lambda: services["tasks"]
         app.dependency_overrides[dependencies.get_contacts] = lambda: services["contacts"]
         app.dependency_overrides[dependencies.get_searchconsole] = lambda: services["searchconsole"]

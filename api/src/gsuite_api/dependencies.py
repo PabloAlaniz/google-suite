@@ -20,6 +20,7 @@ from gsuite_drive import AsyncDrive
 from gsuite_gmail import AsyncGmail
 from gsuite_searchconsole import SearchConsole
 from gsuite_sheets import Sheets
+from gsuite_slides import Slides
 from gsuite_tagmanager import TagManager
 from gsuite_tasks import Tasks
 
@@ -177,6 +178,11 @@ def get_sheets(auth: AuthenticatedDep) -> Sheets:
     return Sheets(auth)
 
 
+def get_slides(auth: AuthenticatedDep) -> Slides:
+    """A Slides client for the request's Google login."""
+    return Slides(auth)
+
+
 def get_tasks(auth: AuthenticatedDep) -> Tasks:
     return Tasks(auth)
 
@@ -201,6 +207,7 @@ GmailDep = Annotated[AsyncGmail, Depends(get_gmail)]
 CalendarDep = Annotated[AsyncCalendar, Depends(get_calendar)]
 DriveDep = Annotated[AsyncDrive, Depends(get_drive)]
 SheetsDep = Annotated[Sheets, Depends(get_sheets)]
+SlidesDep = Annotated[Slides, Depends(get_slides)]
 TasksDep = Annotated[Tasks, Depends(get_tasks)]
 ContactsDep = Annotated[Contacts, Depends(get_contacts)]
 SearchConsoleDep = Annotated[SearchConsole, Depends(get_searchconsole)]

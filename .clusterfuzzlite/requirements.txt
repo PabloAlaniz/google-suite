@@ -1,5 +1,5 @@
 # Runtime dependencies of gsuite-sdk for the fuzz build, pinned by hash (Scorecard
-# Pinned-Dependencies). Dependabot bumps them; to resync with uv.lock, replace
+# Pinned-Dependencies). Renovate bumps them; to resync with uv.lock, replace
 # everything below this header with the output of:
 #   uv export --frozen --package gsuite-sdk --no-dev --no-emit-project \
 #     --no-emit-workspace --no-header

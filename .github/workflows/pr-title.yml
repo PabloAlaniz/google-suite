@@ -1,8 +1,10 @@
 name: PR title
 
 # PRs are squash-merged, so the title becomes the commit release-please reads.
+# `pull_request`, not `pull_request_target`: GitHub restricts the latter on public
+# repositories by default, and reading the title needs nothing it would add.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:

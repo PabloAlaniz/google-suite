@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0](https://github.com/PabloAlaniz/google-suite/compare/v0.15.0...v0.16.0) (2026-12-10)
+
+
+### Features
+
+* **slides:** Google Slides package with REST API, CLI and MCP tools ([#135](https://github.com/PabloAlaniz/google-suite/issues/135)) ([adf1d7d](https://github.com/PabloAlaniz/google-suite/commit/adf1d7da20e60ea1ba3c99587ad58ad9f4be8759))
+
+
+### Bug Fixes
+
+* keep Renovate off the API's standalone manifest ([#143](https://github.com/PabloAlaniz/google-suite/issues/143)) ([d93765a](https://github.com/PabloAlaniz/google-suite/commit/d93765af68327c547f35b14a5c85c9fb0da67d64))
+
 ## [0.15.0](https://github.com/PabloAlaniz/google-suite/compare/v0.14.0...v0.15.0) (2026-11-25)
 
 

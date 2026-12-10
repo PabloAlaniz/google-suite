@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15' and sys_platform == 'win32'",
@@ -1085,7 +1085,7 @@ requires-dist = [
     { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6.100.0" },
     { name = "keyring", marker = "extra == 'keyring'", specifier = ">=24.0" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.8.0" },
-    { name = "omnilimit", marker = "extra == 'api'", specifier = ">=0.1.1,<0.5" },
+    { name = "omnilimit", marker = "extra == 'api'", specifier = ">=0.6.0,<0.7" },
     { name = "pandas", marker = "extra == 'pandas'", specifier = ">=2.2.2" },
     { name = "polars", marker = "extra == 'polars'", specifier = ">=0.20" },
     { name = "pydantic", specifier = ">=2.5.0" },
@@ -2175,11 +2175,11 @@ wheels = [
 
 [[package]]
 name = "omnilimit"
-version = "0.4.0"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/8e/54/dd128237a0c69e585a285753083773a40a05593b83bd159a6471423f9994/omnilimit-0.4.0.tar.gz", hash = "sha256:c70d691aa1979a93de293210f7df02e808d4f13d903d4a52e50c923d13014423", size = 189364, upload-time = "2026-11-20T20:16:54.434Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a9/23/aa10cd91f3dbe130792b5936b9d2488fa6703563f79ae49a73820f572f59/omnilimit-0.6.0.tar.gz", hash = "sha256:a80b5275d934fed3077e42eb4caab3ff4496f999854cadb638fe9faef1e6ff3c", size = 186136, upload-time = "2026-11-27T00:23:57.286Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0f/24/758919fb86ecdc3fcf2fee044a7d44c8330b5fee5e5b260295cd248dd800/omnilimit-0.4.0-py3-none-any.whl", hash = "sha256:805d7dd28d95b11f884b99b4be8378129bd9bb2ee24857e986dd1393c71da8ef", size = 43351, upload-time = "2026-11-20T20:16:53.272Z" },
+    { url = "https://files.pythonhosted.org/packages/92/e3/258281243a7ca416f21bc83cfda0c3b43ee6960c85ae02f69cd706f9b165/omnilimit-0.6.0-py3-none-any.whl", hash = "sha256:50706b96bc556b83c1c207b813b5638973e2df5b4974a7301413c1c7843fa625", size = 46872, upload-time = "2026-11-27T00:23:56.147Z" },
 ]
 
 [[package]]

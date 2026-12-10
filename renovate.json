@@ -2,5 +2,12 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>PabloAlaniz/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "api/pyproject.toml has no lockfile of its own and names workspace packages that are not on PyPI, so it cannot be locked alone. The API is built from the root manifest (--extra api), which is the one to update.",
+      "matchFileNames": ["api/pyproject.toml"],
+      "enabled": false
+    }
   ]
 }

@@ -33,7 +33,7 @@ from gsuite_core.exceptions import (
     ValidationError,
 )
 from gsuite_core.service import GoogleService
-from gsuite_core.storage import SQLiteTokenStore, TokenStore, create_token_store
+from gsuite_core.storage import MemoryTokenStore, SQLiteTokenStore, TokenStore, create_token_store
 
 __all__ = [  # noqa: RUF022 - grouped by area, not alphabetical
     "__version__",
@@ -58,6 +58,7 @@ __all__ = [  # noqa: RUF022 - grouped by area, not alphabetical
     # Storage
     "TokenStore",
     "SQLiteTokenStore",
+    "MemoryTokenStore",
     "create_token_store",
     # Exceptions
     "GSuiteError",

@@ -5,9 +5,10 @@ from typing import Any
 
 from gsuite_core.config import Settings, get_settings
 from gsuite_core.storage.base import TokenStore
+from gsuite_core.storage.memory import MemoryTokenStore
 from gsuite_core.storage.sqlite import SQLiteTokenStore
 
-__all__ = ["SQLiteTokenStore", "TokenStore", "create_token_store"]
+__all__ = ["MemoryTokenStore", "SQLiteTokenStore", "TokenStore", "create_token_store"]
 
 try:
     # Redundant alias marks an explicit re-export of the optional backend.

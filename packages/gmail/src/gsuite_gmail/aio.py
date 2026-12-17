@@ -195,8 +195,7 @@ class AsyncGmail:
             yield message
 
     async def _fetch_many(self, ids: list[str], include_body: bool) -> list[Message]:
-        found = await self._gather([self._fetch_message(mid, include_body) for mid in ids])
-        return [message for message in found if message is not None]
+        return await self.get_many(ids, "full" if include_body else "metadata")
 
     async def get_messages(
         self,
@@ -246,6 +245,21 @@ class AsyncGmail:
         except NotFoundError:
             return None
         return self._parse(data, include_body=format == "full")
+
+    async def get_many(
+        self,
+        message_ids: Sequence[str],
+        format: MessageFormat = "full",
+        headers: Sequence[str] | None = None,
+    ) -> list[Message]:
+        """Several messages by ID, in the order given; missing ones are left out.
+
+        Fetched concurrently, up to the client's ``concurrency`` at a time
+        (format/headers as in ``Gmail``).
+        """
+        get_params(format, headers)  # an invalid combination fails before any request
+        found = await self._gather([self.get_message(mid, format, headers) for mid in message_ids])
+        return [message for message in found if message is not None]
 
     async def download_attachment(self, message_id: str, attachment_id: str) -> bytes:
         """Content of an attachment (``attachment.download()`` for sync messages)."""

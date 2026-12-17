@@ -122,7 +122,7 @@ class Gmail:
             **params,
         )
         while chunk := [ref["id"] for ref in islice(refs, BATCH_SIZE)]:
-            yield from self._fetch_messages(chunk, include_body)
+            yield from self.get_many(chunk, "full" if include_body else "metadata")
 
     def get_messages(
         self,
@@ -143,22 +143,6 @@ class Gmail:
             List of Message objects
         """
         return list(self.iter_messages(query, labels, max_results, include_body))
-
-    def _fetch_messages(self, message_ids: list[str], include_body: bool) -> list[Message]:
-        requests = [
-            self.service.users()
-            .messages()
-            .get(userId=self.user_id, id=mid, format="full" if include_body else "metadata")
-            for mid in message_ids
-        ]
-        messages = []
-        for result in execute_batch(self.service, requests, "gmail", "message", BATCH_SIZE):
-            if isinstance(result, NotFoundError):
-                continue  # deleted between listing and fetching
-            if isinstance(result, Exception):
-                raise result
-            messages.append(self._parse_message(result, include_body))
-        return messages
 
     def search(
         self,
@@ -225,6 +209,36 @@ class Gmail:
         except NotFoundError:
             return None
         return self._parse_message(data, include_body=format == "full")
+
+    def get_many(
+        self,
+        message_ids: Sequence[str],
+        format: MessageFormat = "full",
+        headers: Sequence[str] | None = None,
+    ) -> list[Message]:
+        """Several messages by ID, in the order given; missing ones are left out.
+
+        Fetched in HTTP batches of 50 rather than one request each: use it
+        after ``iter_message_ids``, ``list_message_ids`` or ``history``.
+
+        Args:
+            message_ids: Message IDs
+            format: "full" (body included), "metadata" (headers only) or "minimal"
+            headers: With format="metadata", only these headers ("From", "Subject", ...)
+        """
+        params = get_params(format, headers)
+        requests = [
+            self.service.users().messages().get(userId=self.user_id, id=message_id, **params)
+            for message_id in message_ids
+        ]
+        messages = []
+        for result in execute_batch(self.service, requests, "gmail", "message", BATCH_SIZE):
+            if isinstance(result, NotFoundError):
+                continue  # deleted since it was listed
+            if isinstance(result, Exception):
+                raise result
+            messages.append(self._parse_message(result, include_body=format == "full"))
+        return messages
 
     def _get_message_by_id(self, message_id: str, include_body: bool = True) -> Message:
         """Internal: fetch and parse a message."""

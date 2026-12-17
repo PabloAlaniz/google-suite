@@ -200,7 +200,9 @@ gmail.batch_modify(ids, add_labels=["Newsletters"], remove_labels=["INBOX", "UNR
 ```
 
 Listing is batched too: `get_messages()` fetches messages 50 per HTTP
-request, and `iter_messages()` does it lazily for large mailboxes.
+request, and `iter_messages()` does it lazily for large mailboxes. With the
+IDs already in hand (from `iter_message_ids()` or `history()`),
+`get_many(ids)` fetches them the same way, in the order given.
 
 ## Drafts
 

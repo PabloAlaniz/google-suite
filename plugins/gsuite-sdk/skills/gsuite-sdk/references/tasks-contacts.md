@@ -69,7 +69,7 @@ contacts.delete(ana.id)
 ```
 
 `update` raises `NotFoundError` for a missing contact and refuses to
-overwrite a concurrent change (etag).
+overwrite a concurrent change: `PreconditionFailedError` (stale etag).
 
 Groups (labels) and keeping a local copy in sync:
 

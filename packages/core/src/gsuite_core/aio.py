@@ -30,6 +30,7 @@ from gsuite_core.api_utils import (
     parse_error_body,
     parse_retry_after,
     reason_from_body,
+    rpc_status_from_body,
     should_retry_status,
 )
 from gsuite_core.exceptions import ConfigurationError, NotAuthenticatedError, TokenRefreshError
@@ -225,6 +226,7 @@ class AsyncGoogleClient:
                 resource_type,
                 resource_id,
                 retry_after=retry_after,
+                rpc_status=rpc_status_from_body(response.content),
             )
 
         raise AssertionError("unreachable")  # the loop always returns or raises

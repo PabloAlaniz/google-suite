@@ -39,5 +39,6 @@ contacts.delete(ana.id)
 ```
 
 IDs are accepted as `c123` or `people/c123`. Updates send the contact's etag,
-so a concurrent change makes the update fail instead of being overwritten.
+so a concurrent change makes the update fail (`PreconditionFailedError`)
+instead of being overwritten.
 `get` returns `None` and `delete` returns `False` for a missing contact.

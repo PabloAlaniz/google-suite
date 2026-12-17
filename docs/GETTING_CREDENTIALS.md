@@ -152,6 +152,18 @@ class MyStore(TokenStore):
     def exists(self, user_id="default"): ...
 ```
 
+If your app already keeps the refresh token (in its settings table, say),
+there is nothing to subclass. The access tokens it gets stay in memory:
+
+```python
+auth = GoogleAuth.from_refresh_token(client_id, client_secret, refresh_token, scopes=granted)
+```
+
+Pass the scopes granted at login: Google rejects a refresh that asks for
+more. `MemoryTokenStore()` is the store it uses, for a login that shouldn't
+be written anywhere (pass it as `token_store` to `from_client_config` while
+the user is still logging in).
+
 ### Signing out
 
 `auth.revoke()` (and `gsuite auth logout`) revokes the grant at Google, so the

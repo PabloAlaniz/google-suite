@@ -122,7 +122,8 @@ Every Google request made by the clients goes through `gsuite_core.execute()`:
   idempotent requests (GET, PUT, DELETE). A `POST` that timed out may have
   already sent the email, so it is not repeated.
 - Failures raise `gsuite_core.exceptions` types: `NotFoundError`,
-  `PermissionDeniedError`, `RateLimitError`, `QuotaExceededError`, or
+  `PermissionDeniedError`, `RateLimitError`, `QuotaExceededError`,
+  `PreconditionFailedError` (a write whose etag is stale), or
   `APIError` with the HTTP status. `get_*` methods return `None` for a missing
   resource, and `trash`/`delete`/`share` return `False` for it; every other
   failure raises.

@@ -126,6 +126,17 @@ class InsufficientScopeError(PermissionDeniedError):
         self.operation = "operation"
 
 
+class PreconditionFailedError(APIError):
+    """The request's precondition wasn't met.
+
+    Most often a stale ``etag``: the contact, event or file changed since it
+    was read, and the write was refused instead of overwriting the newer
+    version. Read it again and repeat the change. Google also answers this
+    when the account isn't in the state the call needs; the message says
+    which.
+    """
+
+
 class SyncTokenExpiredError(APIError):
     """An incremental sync token (or Gmail history ID) is too old to resume from.
 

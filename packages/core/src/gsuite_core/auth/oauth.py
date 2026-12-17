@@ -21,8 +21,9 @@ from gsuite_core.exceptions import (
     AuthenticationError,
     CredentialsNotFoundError,
     TokenRefreshError,
+    ValidationError,
 )
-from gsuite_core.storage import TokenStore, create_token_store
+from gsuite_core.storage import MemoryTokenStore, TokenStore, create_token_store
 
 logger = logging.getLogger(__name__)
 
@@ -153,6 +154,45 @@ class GoogleAuth:
             user_id=user_id,
             client_config=_installed_config(client_id, client_secret),
         )
+
+    @classmethod
+    def from_refresh_token(
+        cls,
+        client_id: str,
+        client_secret: str,
+        refresh_token: str,
+        scopes: list[str] | None = None,
+    ) -> "GoogleAuth":
+        """Authenticator for a login whose refresh token the app keeps itself.
+
+        For an app that stores the refresh token in its own database: nothing
+        is written anywhere, and the access tokens obtained with it stay in
+        memory (a ``MemoryTokenStore``).
+
+        Args:
+            client_id: The OAuth client the login was made with
+            client_secret: Its secret
+            refresh_token: The refresh token that login returned
+            scopes: The scopes granted at that login. They are sent on every
+                refresh, and Google rejects a refresh that asks for more
+
+        Raises:
+            ValidationError: ``refresh_token`` is empty
+        """
+        if not refresh_token:
+            raise ValidationError("refresh_token", "a login's refresh token is needed")
+        config = _installed_config(client_id, client_secret)
+        auth = cls(token_store=MemoryTokenStore(), scopes=scopes, client_config=config)
+        auth._credentials = Credentials(
+            token=None,
+            refresh_token=refresh_token,
+            token_uri=config["installed"]["token_uri"],
+            client_id=client_id,
+            client_secret=client_secret,
+            scopes=auth.scopes,
+        )
+        auth._save_credentials()
+        return auth
 
     @classmethod
     def from_service_account(

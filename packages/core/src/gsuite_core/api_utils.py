@@ -25,6 +25,7 @@ from gsuite_core.exceptions import (
     InsufficientScopeError,
     NotFoundError,
     PermissionDeniedError,
+    PreconditionFailedError,
     QuotaExceededError,
     RateLimitError,
     SyncTokenExpiredError,
@@ -42,6 +43,10 @@ QUOTA_REASONS = frozenset({"quotaExceeded", "dailyLimitExceeded"})
 SCOPE_REASONS = frozenset({"insufficientPermissions", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"})
 # An incremental sync must start over: People API (400) and Calendar (410)
 SYNC_EXPIRED_REASONS = frozenset({"EXPIRED_SYNC_TOKEN", "fullSyncRequired"})
+# A write refused because the resource changed (stale etag): Drive and
+# Calendar answer 412 conditionNotMet, the People API 400 FAILED_PRECONDITION
+PRECONDITION_REASONS = frozenset({"conditionNotMet", "failedPrecondition"})
+PRECONDITION_RPC_STATUS = "FAILED_PRECONDITION"
 RETRYABLE_STATUSES = frozenset({500, 502, 503, 504})
 # Safe to repeat if the first attempt may have reached the server
 IDEMPOTENT_METHODS = frozenset({"GET", "HEAD", "PUT", "DELETE", "OPTIONS"})
@@ -89,6 +94,19 @@ def reason_from_body(body: bytes | str | None) -> str | None:
     return None
 
 
+def rpc_status_from_body(body: bytes | str | None) -> str | None:
+    """The ``status`` of a Google error body ("FAILED_PRECONDITION", ...), if any.
+
+    Newer APIs (the People API) say what went wrong only there, with no
+    ``reason``.
+    """
+    try:
+        status = parse_error_body(body)["error"]["status"]
+    except (KeyError, TypeError):
+        return None
+    return status if isinstance(status, str) else None
+
+
 def parse_retry_after(value: Any) -> int | None:
     """Seconds from a Retry-After header (the HTTP-date form falls back to backoff).
 
@@ -132,8 +150,12 @@ def error_for_status(
     resource_id: str = "unknown",
     retry_after: int | None = None,
     cause: Exception | None = None,
+    rpc_status: str | None = None,
 ) -> APIError:
-    """The GSuiteError subclass for a failed Google API response."""
+    """The GSuiteError subclass for a failed Google API response.
+
+    ``rpc_status`` is the error body's ``status`` (``rpc_status_from_body``).
+    """
     if reason in SYNC_EXPIRED_REASONS or status == HTTPStatus.GONE:
         return SyncTokenExpiredError(service)
     if status == HTTPStatus.NOT_FOUND:
@@ -142,6 +164,12 @@ def error_for_status(
         return RateLimitError(service, retry_after)
     if status == HTTPStatus.FORBIDDEN:
         return _forbidden(reason, message, service)
+    if (
+        status == HTTPStatus.PRECONDITION_FAILED
+        or reason in PRECONDITION_REASONS
+        or rpc_status == PRECONDITION_RPC_STATUS
+    ):
+        return PreconditionFailedError(message, service, status, cause=cause)
     return APIError(message, service, status, cause=cause)
 
 
@@ -199,6 +227,7 @@ def map_http_error(
         resource_id,
         retry_after=_retry_after(error),
         cause=error,
+        rpc_status=rpc_status_from_body(getattr(error, "content", b"") or b""),
     )
 
 

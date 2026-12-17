@@ -92,12 +92,15 @@ start = await gmail.get_history_id()            # once, after the first full imp
 ids = [i async for i in gmail.iter_message_ids("newer_than:30d")]
 ...
 delta = await gmail.history(start)              # added, deleted, labels_changed
+new = await gmail.get_many(delta.added)         # in that order; missing ones are left out
 start = delta.history_id
 ```
 
 Gmail keeps history for about a week; an older ID raises
-`SyncTokenExpiredError` (list again and start over). `get_thread` and
-`get_message` take `format="metadata", headers=[...]` to fetch only headers.
+`SyncTokenExpiredError` (list again and start over). `get_many` fetches the
+messages for a list of IDs: `Gmail` in HTTP batches of 50, `AsyncGmail`
+concurrently. `get_thread`, `get_message` and `get_many` take
+`format="metadata", headers=[...]` to fetch only headers.
 
 ## Calendar
 

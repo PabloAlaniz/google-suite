@@ -41,6 +41,7 @@ Keeping a local copy in sync (IDs only, then what changed):
 start = gmail.get_history_id()                        # after the first full import
 ids = list(gmail.iter_message_ids("newer_than:30d"))  # no message is fetched
 delta = gmail.history(start)                          # .added, .deleted, .labels_changed
+new = gmail.get_many(delta.added)                     # 50 per request, missing ones left out
 start = delta.history_id
 ```
 

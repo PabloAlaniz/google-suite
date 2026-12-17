@@ -281,8 +281,9 @@ class Contacts:
         """Send a People API ``Person`` body as it is, without reading the contact first.
 
         For callers that build the body themselves: ``body`` must carry the
-        contact's ``etag`` (a stale one fails instead of overwriting a newer
-        change) and ``update_fields`` names the fields it replaces.
+        contact's ``etag`` (a stale one raises ``PreconditionFailedError``
+        instead of overwriting a newer change) and ``update_fields`` names the
+        fields it replaces.
         """
         name = resource_name(contact_id)
         person, fields = raw_update(body, update_fields)

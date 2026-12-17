@@ -174,6 +174,8 @@ Per service, with everything else the SDK can do:
   - `PermissionDeniedError`: any other HTTP 403, e.g. no access to that item.
   - `RateLimitError` / `QuotaExceededError`: already retried with backoff
     before being raised.
+  - `PreconditionFailedError`: the item changed since it was read (stale
+    etag); read it again and repeat the change.
   - `ValidationError`: bad input (`.field` names it).
   - `CredentialsNotFoundError`: `GSUITE_CREDENTIALS_FILE` doesn't exist and a
     browser login is needed.
